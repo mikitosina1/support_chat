@@ -10,7 +10,8 @@ use App\Models\User;
 class SessionDataAction
 {
     /**
-     * @param int $userId
+     * @param  int  $userId
+     *
      * @return array{
      *     id: int,
      *     name: string,

@@ -10,7 +10,8 @@ class CloseRoomAction
 {
     public function __construct(
         private readonly ChatRoomRepository $rooms,
-    ) {}
+    ) {
+    }
 
     public function execute(ChatRoom $room): ChatRoom
     {

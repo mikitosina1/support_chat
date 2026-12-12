@@ -10,7 +10,8 @@ class GetCurrentRoomAction
 {
     public function __construct(
         private readonly ChatRoomRepository $rooms,
-    ) {}
+    ) {
+    }
 
     public function execute(User $user): ChatRoom
     {

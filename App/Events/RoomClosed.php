@@ -13,5 +13,6 @@ class RoomClosed
 
     public function __construct(
         public readonly ChatRoom $room,
-    ) {}
+    ) {
+    }
 }

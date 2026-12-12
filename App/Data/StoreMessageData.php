@@ -6,7 +6,8 @@ class StoreMessageData
 {
     public function __construct(
         public readonly string $message,
-    ) {}
+    ) {
+    }
 
     public static function fromArray(array $data): self
     {

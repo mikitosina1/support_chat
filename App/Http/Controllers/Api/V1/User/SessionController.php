@@ -15,8 +15,9 @@ class SessionController extends Controller
     /**
      * Build the session payload.
      *
-     * @param Request $request
-     * @param SessionDataAction $action
+     * @param  Request  $request
+     * @param  SessionDataAction  $action
+     *
      * @return UserSessionResource
      */
     public function __invoke(

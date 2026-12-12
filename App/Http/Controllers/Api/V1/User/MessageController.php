@@ -17,9 +17,10 @@ use Modules\SupportChat\App\Models\ChatRoom;
 class MessageController extends Controller
 {
     /**
-     * @param MessageIndexRequest $request
-     * @param ChatRoom $room
-     * @param ListMyRoomMessagesAction $action
+     * @param  MessageIndexRequest  $request
+     * @param  ChatRoom  $room
+     * @param  ListMyRoomMessagesAction  $action
+     *
      * @return AnonymousResourceCollection
      */
     public function index(
@@ -35,9 +36,10 @@ class MessageController extends Controller
     }
 
     /**
-     * @param StoreMessageRequest $request
-     * @param ChatRoom $room
-     * @param SendMessageAction $action
+     * @param  StoreMessageRequest  $request
+     * @param  ChatRoom  $room
+     * @param  SendMessageAction  $action
+     *
      * @return MessageResource
      */
     public function store(
@@ -53,8 +55,9 @@ class MessageController extends Controller
     }
 
     /**
-     * @param ChatRoom $room
-     * @param MarkMessagesAsDeliveredAction $action
+     * @param  ChatRoom  $room
+     * @param  MarkMessagesAsDeliveredAction  $action
+     *
      * @return JsonResponse
      */
     public function markDelivered(
@@ -71,8 +74,9 @@ class MessageController extends Controller
     }
 
     /**
-     * @param ChatRoom $room
-     * @param MarkMessagesAsReadAction $action
+     * @param  ChatRoom  $room
+     * @param  MarkMessagesAsReadAction  $action
+     *
      * @return JsonResponse
      */
     public function markRead(

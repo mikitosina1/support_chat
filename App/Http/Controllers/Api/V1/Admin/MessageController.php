@@ -41,8 +41,9 @@ class MessageController extends Controller
     }
 
     /**
-     * @param ChatRoom $room
-     * @param MarkMessagesAsDeliveredAction $action
+     * @param  ChatRoom  $room
+     * @param  MarkMessagesAsDeliveredAction  $action
+     *
      * @return JsonResponse
      */
     public function markDelivered(
@@ -59,8 +60,9 @@ class MessageController extends Controller
     }
 
     /**
-     * @param ChatRoom $room
-     * @param MarkMessagesAsReadAction $action
+     * @param  ChatRoom  $room
+     * @param  MarkMessagesAsReadAction  $action
+     *
      * @return JsonResponse
      */
     public function markRead(

@@ -10,20 +10,23 @@ namespace Modules\SupportChat\App\Data;
 class CreateRoomData
 {
     /**
-     * @param string $name
+     * @param  string  $name
+     *
      * @return void
      */
     public function __construct(
         public readonly string $name,
-    ) {}
+    ) {
+    }
 
     /**
      * Create DTO from validated request payload.
      *
-     * @param array{
+     * @param  array{
      *     'name': string,
      *     'status': string,
-     * } $data
+     * }  $data
+     *
      * @return CreateRoomData
      */
     public static function fromArray(array $data): self

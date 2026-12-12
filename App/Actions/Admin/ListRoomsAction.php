@@ -9,7 +9,8 @@ class ListRoomsAction
 {
     public function __construct(
         private readonly ChatRoomRepository $rooms,
-    ) {}
+    ) {
+    }
 
     public function execute(): Collection
     {

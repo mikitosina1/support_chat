@@ -16,5 +16,6 @@ class MessagesRead
         public readonly ChatRoom $room,
         public readonly User $reader,
         public readonly int $updated,
-    ) {}
+    ) {
+    }
 }

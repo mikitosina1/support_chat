@@ -14,11 +14,13 @@ class CreateRoomAction
 {
     public function __construct(
         private readonly ChatRoomRepository $rooms,
-    ) {}
+    ) {
+    }
 
     /**
-     * @param CreateRoomData $data
-     * @param  User $user
+     * @param  CreateRoomData  $data
+     * @param  User  $user
+     *
      * @return ChatRoom
      */
     public function execute(CreateRoomData $data, User $user): ChatRoom

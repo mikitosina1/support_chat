@@ -16,6 +16,7 @@ class SupportChatController extends Controller
      * Display a listing of chat rooms.
      *
      * @param  ListRoomsAction  $action  class with logic
+     *
      * @return View supportchat::supportchat_index with rooms and admin Attributes
      */
     public function index(ListRoomsAction $action): View
@@ -31,6 +32,7 @@ class SupportChatController extends Controller
      *
      * @param  ChatRoom  $room  selected chat room
      * @param  ListRoomMessagesAction  $action  class with logic
+     *
      * @return View supportchat::room_show with messages and admin attributes
      */
     public function show(

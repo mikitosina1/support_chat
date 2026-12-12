@@ -11,7 +11,8 @@ class MarkMessagesAsReadAction
 {
     public function __construct(
         private readonly ChatMessageRepository $messages,
-    ) {}
+    ) {
+    }
 
     public function execute(ChatRoom $room, User $reader): int
     {

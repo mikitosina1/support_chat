@@ -12,7 +12,8 @@ class ChatRoomPolicy
 
     public function __construct(
         private readonly ModuleAuthorization $authorization,
-    ) {}
+    ) {
+    }
 
     public function before(
         User $user,
@@ -29,6 +30,11 @@ class ChatRoomPolicy
         User $user
     ): bool {
         return $this->can($user, 'view');
+    }
+
+    private function can(User $user, string $permission): bool
+    {
+        return $this->authorization->allows($user, self::MODULE, $permission);
     }
 
     public function view(
@@ -68,7 +74,7 @@ class ChatRoomPolicy
         ChatRoom $room
     ): bool {
         return $this->can($user, 'close_room')
-            && ! $room->isClosed();
+            && !$room->isClosed();
     }
 
     public function sendMessage(
@@ -78,10 +84,5 @@ class ChatRoomPolicy
         return $this->can($user, 'send_message')
             && $room->isOpen()
             && $this->isParticipant($user, $room);
-    }
-
-    private function can(User $user, string $permission): bool
-    {
-        return $this->authorization->allows($user, self::MODULE, $permission);
     }
 }

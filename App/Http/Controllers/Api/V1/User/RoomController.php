@@ -13,7 +13,8 @@ use Modules\SupportChat\App\Models\ChatRoom;
 class RoomController extends Controller
 {
     /**
-     * @param GetCurrentRoomAction $action
+     * @param  GetCurrentRoomAction  $action
+     *
      * @return ChatRoomResource
      */
     public function current(GetCurrentRoomAction $action): ChatRoomResource
@@ -24,8 +25,9 @@ class RoomController extends Controller
     }
 
     /**
-     * @param StoreRoomRequest $request
-     * @param CreateRoomAction $action
+     * @param  StoreRoomRequest  $request
+     * @param  CreateRoomAction  $action
+     *
      * @return ChatRoomResource
      */
     public function store(
@@ -40,8 +42,9 @@ class RoomController extends Controller
     }
 
     /**
-     * @param ChatRoom $room
-     * @param ResolveRoomAction $action
+     * @param  ChatRoom  $room
+     * @param  ResolveRoomAction  $action
+     *
      * @return ChatRoomResource
      */
     public function resolve(

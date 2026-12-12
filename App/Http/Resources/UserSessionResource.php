@@ -20,7 +20,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserSessionResource extends JsonResource
 {
     /**
-     * @param Request $request
+     * @param  Request  $request
+     *
      * @return array{
      *     success: bool,
      *     data: array<string, mixed>

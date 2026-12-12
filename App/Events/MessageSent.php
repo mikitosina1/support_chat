@@ -13,5 +13,6 @@ class MessageSent
 
     public function __construct(
         public readonly ChatMessage $message,
-    ) {}
+    ) {
+    }
 }
