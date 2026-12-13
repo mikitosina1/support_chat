@@ -9,6 +9,6 @@ Broadcast::channel('chat.room.{roomId}', function ($user, $roomId) {
     }
 
     return ChatRoom::whereKey($roomId)
-        ->whereHas('users', fn ($q) => $q->where('users.id', $user->id))
+        ->whereHas('users', fn($q) => $q->where('users.id', $user->id))
         ->exists();
 });

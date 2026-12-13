@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\SupportChat\App\Http\Controllers\Api\V1\User as User;
 use Modules\SupportChat\App\Http\Controllers\Api\V1\Admin as Admin;
+use Modules\SupportChat\App\Http\Controllers\Api\V1\User as User;
 use Modules\SupportChat\App\Http\Controllers\Api\V1\User\SessionController;
 use Modules\SupportChat\App\Http\Controllers\Api\V1\User\TranslationController;
 
