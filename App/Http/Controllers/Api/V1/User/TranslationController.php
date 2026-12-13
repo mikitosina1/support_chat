@@ -16,7 +16,7 @@ class TranslationController extends Controller
             2
         );
 
-        if (!in_array($locale, ['en', 'de', 'ru'])) {
+        if (!\in_array($locale, ['en', 'de', 'ru'])) {
             $locale = 'en';
         }
 

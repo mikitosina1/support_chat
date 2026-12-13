@@ -40,7 +40,7 @@ class SupportChatServiceProvider extends ServiceProvider
         if ($this->app->make(SupportChatService::class)->isModuleActive()) {
             Blade::component($this->moduleNameLower, SupportChat::class);
 
-            View::composer('supportchat::components.supportchat', function ($view) {
+            View::composer('supportchat::components.supportchat', static function ($view) {
                 $supportChat = new SupportChat;
                 $view->with('supportChatAssets', $supportChat->getSupportChatAssets());
             });

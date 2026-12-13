@@ -7,7 +7,7 @@ namespace Modules\SupportChat\App\Data;
  *
  * Transfers validated data between controller and service layer.
  */
-class CreateRoomData
+readonly class CreateRoomData
 {
     /**
      * @param  string  $name
@@ -15,7 +15,7 @@ class CreateRoomData
      * @return void
      */
     public function __construct(
-        public readonly string $name,
+        public string $name,
     ) {
     }
 

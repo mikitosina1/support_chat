@@ -6,12 +6,11 @@ use Modules\SupportChat\App\Events\RoomClosed;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Modules\SupportChat\App\Repositories\ChatRoomRepository;
 
-class CloseRoomAction
+readonly class CloseRoomAction
 {
     public function __construct(
-        private readonly ChatRoomRepository $rooms,
-    ) {
-    }
+        private ChatRoomRepository $rooms,
+    ) {}
 
     public function execute(ChatRoom $room): ChatRoom
     {

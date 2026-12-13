@@ -6,10 +6,10 @@ use App\Models\User;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Modules\SupportChat\App\Repositories\ChatRoomRepository;
 
-class GetCurrentRoomAction
+readonly class GetCurrentRoomAction
 {
     public function __construct(
-        private readonly ChatRoomRepository $rooms,
+        private ChatRoomRepository $rooms,
     ) {
     }
 

@@ -7,10 +7,10 @@ use Modules\SupportChat\App\Events\MessagesRead;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Modules\SupportChat\App\Repositories\ChatMessageRepository;
 
-class MarkMessagesAsReadAction
+readonly class MarkMessagesAsReadAction
 {
     public function __construct(
-        private readonly ChatMessageRepository $messages,
+        private ChatMessageRepository $messages,
     ) {
     }
 

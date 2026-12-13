@@ -9,10 +9,10 @@ use Modules\SupportChat\App\Models\ChatMessage;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Modules\SupportChat\App\Repositories\ChatMessageRepository;
 
-class SendMessageAction
+readonly class SendMessageAction
 {
     public function __construct(
-        private readonly ChatMessageRepository $messages,
+        private ChatMessageRepository $messages,
     ) {
     }
 

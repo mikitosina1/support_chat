@@ -7,10 +7,10 @@ use Modules\SupportChat\App\Events\RoomResolved;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Modules\SupportChat\App\Repositories\ChatRoomRepository;
 
-class ResolveRoomAction
+readonly class ResolveRoomAction
 {
     public function __construct(
-        private readonly ChatRoomRepository $rooms,
+        private ChatRoomRepository $rooms,
     ) {
     }
 

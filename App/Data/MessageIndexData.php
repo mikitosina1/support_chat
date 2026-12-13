@@ -2,11 +2,11 @@
 
 namespace Modules\SupportChat\App\Data;
 
-class MessageIndexData
+readonly class MessageIndexData
 {
     public function __construct(
-        public readonly int $afterId = 0,
-        public readonly int $limit = 50,
+        public int $afterId = 0,
+        public int $limit = 50,
     ) {
     }
 

@@ -21,7 +21,7 @@ class SupportChat extends Component
     {
         $assets = Module::getAssets();
 
-        return array_filter($assets, function ($asset) {
+        return array_filter($assets, static function ($asset) {
             return str_contains($asset, 'Modules/SupportChat');
         });
     }

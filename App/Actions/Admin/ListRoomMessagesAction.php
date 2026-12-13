@@ -7,10 +7,10 @@ use Modules\SupportChat\App\Data\MessageIndexData;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Modules\SupportChat\App\Repositories\ChatMessageRepository;
 
-class ListRoomMessagesAction
+readonly class ListRoomMessagesAction
 {
     public function __construct(
-        private readonly ChatMessageRepository $messages,
+        private ChatMessageRepository $messages,
     ) {
     }
 

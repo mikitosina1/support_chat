@@ -2,10 +2,10 @@
 
 namespace Modules\SupportChat\App\Data;
 
-class StoreMessageData
+readonly class StoreMessageData
 {
     public function __construct(
-        public readonly string $message,
+        public string $message,
     ) {
     }
 

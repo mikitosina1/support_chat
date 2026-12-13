@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Broadcast;
 use Modules\SupportChat\App\Models\ChatRoom;
 
-Broadcast::channel('chat.room.{roomId}', function ($user, $roomId) {
+Broadcast::channel('chat.room.{roomId}', static function ($user, $roomId) {
     if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
         return true;
     }

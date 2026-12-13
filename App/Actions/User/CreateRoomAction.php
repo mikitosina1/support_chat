@@ -10,19 +10,12 @@ use Modules\SupportChat\App\Repositories\ChatRoomRepository;
 /**
  * Application action that persists a new chat room for the given user.
  */
-class CreateRoomAction
+readonly class CreateRoomAction
 {
     public function __construct(
-        private readonly ChatRoomRepository $rooms,
-    ) {
-    }
+        private ChatRoomRepository $rooms,
+    ) {}
 
-    /**
-     * @param  CreateRoomData  $data
-     * @param  User  $user
-     *
-     * @return ChatRoom
-     */
     public function execute(CreateRoomData $data, User $user): ChatRoom
     {
         return $this->rooms->createForUser($user, $data);

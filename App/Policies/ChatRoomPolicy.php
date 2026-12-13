@@ -12,8 +12,7 @@ class ChatRoomPolicy
 
     public function __construct(
         private readonly ModuleAuthorization $authorization,
-    ) {
-    }
+    ) {}
 
     public function before(
         User $user,
@@ -74,7 +73,7 @@ class ChatRoomPolicy
         ChatRoom $room
     ): bool {
         return $this->can($user, 'close_room')
-            && !$room->isClosed();
+            && ! $room->isClosed();
     }
 
     public function sendMessage(

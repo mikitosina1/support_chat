@@ -41,7 +41,7 @@ class ChatRoomRepository
     {
         return ChatRoom::query()
             ->where('status', ChatRoomStatus::Open)
-            ->whereHas('users', fn($query) => $query->whereKey($user->id))
+            ->whereHas('users', fn ($query) => $query->whereKey($user->id))
             ->latest('updated_at')
             ->first();
     }
@@ -74,10 +74,10 @@ class ChatRoomRepository
         /** @var ChatRoom|null $room */
         $room = ChatRoom::query()
             ->whereKey($roomId)
-            ->whereHas('users', fn($query) => $query->whereKey($user->id))
+            ->whereHas('users', fn ($query) => $query->whereKey($user->id))
             ->first();
 
-        if (!$room) {
+        if (! $room) {
             throw (new ModelNotFoundException)->setModel(ChatRoom::class, [$roomId]);
         }
 
