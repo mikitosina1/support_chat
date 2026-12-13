@@ -33,7 +33,9 @@ class ChatRoomPolicy
 
     private function can(User $user, string $permission): bool
     {
-        return $this->authorization->allows($user, self::MODULE, $permission);
+        return $this->authorization->allows($user, self::MODULE, 'access')
+            && ($permission === 'access'
+                || $this->authorization->allows($user, self::MODULE, $permission));
     }
 
     public function view(

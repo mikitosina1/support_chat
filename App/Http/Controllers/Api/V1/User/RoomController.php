@@ -9,6 +9,7 @@ use Modules\SupportChat\App\Actions\User\ResolveRoomAction;
 use Modules\SupportChat\App\Http\Requests\StoreRoomRequest;
 use Modules\SupportChat\App\Http\Resources\ChatRoomResource;
 use Modules\SupportChat\App\Models\ChatRoom;
+use Modules\SupportChat\App\Repositories\ChatRoomRepository;
 
 class RoomController extends Controller
 {
@@ -17,10 +18,24 @@ class RoomController extends Controller
      *
      * @return ChatRoomResource
      */
-    public function current(GetCurrentRoomAction $action): ChatRoomResource
-    {
+    public function current(
+        GetCurrentRoomAction $action,
+        ChatRoomRepository $rooms,
+    ): ChatRoomResource {
+        $this->authorize('viewAny', ChatRoom::class);
+
+        $user = auth()->user();
+        $room = $rooms->findOpenForUser($user);
+
+        if ($room === null) {
+            $this->authorize('create', ChatRoom::class);
+            $room = $action->execute($user);
+        }
+
+        $this->authorize('view', $room);
+
         return new ChatRoomResource(
-            $action->execute(auth()->user())
+            $room
         );
     }
 
