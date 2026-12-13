@@ -11,8 +11,7 @@ readonly class MarkMessagesAsDeliveredAction
 {
     public function __construct(
         private ChatMessageRepository $messages,
-    ) {
-    }
+    ) {}
 
     public function execute(ChatRoom $room, User $reader): int
     {

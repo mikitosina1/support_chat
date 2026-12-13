@@ -10,14 +10,11 @@ namespace Modules\SupportChat\App\Data;
 readonly class CreateRoomData
 {
     /**
-     * @param  string  $name
-     *
      * @return void
      */
     public function __construct(
         public string $name,
-    ) {
-    }
+    ) {}
 
     /**
      * Create DTO from validated request payload.

@@ -11,8 +11,7 @@ readonly class ListRoomMessagesAction
 {
     public function __construct(
         private ChatMessageRepository $messages,
-    ) {
-    }
+    ) {}
 
     public function execute(ChatRoom $room, MessageIndexData $data): Collection
     {
