@@ -14,7 +14,7 @@ class ChatRoomRepository
     public function allForAdmin(): Collection
     {
         return ChatRoom::query()
-            ->select(['id', 'name', 'status', 'created_at', 'updated_at'])
+            ->select(['id', 'public_reference', 'name', 'status', 'created_at', 'updated_at'])
             ->with([
                 'users:id,name,lastname,email,profile_photo',
                 'messages:id,chat_room_id,user_id,message,status,created_at',

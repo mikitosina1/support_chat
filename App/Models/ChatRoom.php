@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 use Modules\SupportChat\App\Enums\ChatRoomStatus;
 use Modules\SupportChat\Database\factories\ChatRoomFactory;
@@ -17,6 +18,7 @@ use Modules\SupportChat\Database\factories\ChatRoomFactory;
  * Main chat room class definition
  *
  * @property int $id basic user id
+ * @property string $public_reference opaque public ticket reference
  * @property string $name chat room title
  * @property ChatRoomStatus $status chat room status
  * @property Carbon $created_at when created
@@ -34,6 +36,13 @@ class ChatRoom extends Model
     protected $casts = [
         'status' => ChatRoomStatus::class,
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(static function (ChatRoom $room): void {
+            $room->public_reference ??= (string) Str::ulid();
+        });
+    }
 
     /**
      * Redefinition for class factory
@@ -69,5 +78,12 @@ class ChatRoom extends Model
     public function isClosed(): bool
     {
         return $this->status === ChatRoomStatus::Closed;
+    }
+
+    public function hasUserMessage(): bool
+    {
+        return $this->messages()
+            ->whereIn('user_id', $this->users()->select('users.id'))
+            ->exists();
     }
 }

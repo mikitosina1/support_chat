@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\SupportChat\App\Actions\Admin\CloseRoomAction;
 use Modules\SupportChat\App\Actions\Admin\ListRoomsAction;
 use Modules\SupportChat\App\Actions\Admin\ShowRoomAction;
-use Modules\SupportChat\App\Http\Resources\ChatRoomResource;
+use Modules\SupportChat\App\Http\Resources\AdminChatRoomResource;
 use Modules\SupportChat\App\Models\ChatRoom;
 
 class RoomController extends Controller
@@ -16,25 +16,25 @@ class RoomController extends Controller
     {
         $this->authorize('viewAny', ChatRoom::class);
 
-        return ChatRoomResource::collection(
+        return AdminChatRoomResource::collection(
             $action->execute()
         );
     }
 
-    public function show(ChatRoom $room, ShowRoomAction $action): ChatRoomResource
+    public function show(ChatRoom $room, ShowRoomAction $action): AdminChatRoomResource
     {
         $this->authorize('view', $room);
 
-        return new ChatRoomResource(
+        return new AdminChatRoomResource(
             $action->execute($room)
         );
     }
 
-    public function close(ChatRoom $room, CloseRoomAction $action): ChatRoomResource
+    public function close(ChatRoom $room, CloseRoomAction $action): AdminChatRoomResource
     {
         $this->authorize('close', $room);
 
-        return new ChatRoomResource(
+        return new AdminChatRoomResource(
             $action->execute($room)
         );
     }
