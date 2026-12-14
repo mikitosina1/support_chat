@@ -31,6 +31,7 @@ class SupportChatServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/migrations'));
         $this->loadViewsFrom(__DIR__.'/../../resources/views', $this->moduleNameLower);
+        require_once module_path($this->moduleName, 'routes/channels.php');
 
         Gate::policy(ChatRoom::class, ChatRoomPolicy::class);
 
