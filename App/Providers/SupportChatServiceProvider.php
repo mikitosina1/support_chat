@@ -4,14 +4,10 @@ namespace Modules\SupportChat\App\Providers;
 
 use App\Services\ModuleSettingsInitializer;
 use Illuminate\Contracts\Container\BindingResolutionException;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Modules\SupportChat\App\Policies\ChatRoomPolicy;
-use Modules\SupportChat\App\View\Components\SupportChat;
-use Modules\SupportChat\Services\SupportChatService;
 
 class SupportChatServiceProvider extends ServiceProvider
 {
@@ -28,24 +24,13 @@ class SupportChatServiceProvider extends ServiceProvider
     {
         $this->registerTranslations();
         $this->registerConfig();
-        $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/migrations'));
-        $this->loadViewsFrom(__DIR__.'/../../resources/views', $this->moduleNameLower);
         require_once module_path($this->moduleName, 'routes/channels.php');
 
         Gate::policy(ChatRoom::class, ChatRoomPolicy::class);
 
         $this->app->make(ModuleSettingsInitializer::class)
             ->initialize($this->moduleName, 'support-chat');
-
-        if ($this->app->make(SupportChatService::class)->isModuleActive()) {
-            Blade::component($this->moduleNameLower, SupportChat::class);
-
-            View::composer('supportchat::components.supportchat', static function ($view) {
-                $supportChat = new SupportChat;
-                $view->with('supportChatAssets', $supportChat->getSupportChatAssets());
-            });
-        }
     }
 
     /**
@@ -77,48 +62,11 @@ class SupportChatServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register views.
-     */
-    public function registerViews(): void
-    {
-        $viewPath = resource_path('views/modules/'.$this->moduleNameLower);
-        $sourcePath = module_path($this->moduleName, 'resources/views');
-
-        $this->publishes([$sourcePath => $viewPath], ['views', $this->moduleNameLower.'-module-views']);
-
-        $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->moduleNameLower);
-
-        $componentNamespace = str_replace(
-            '/',
-            '\\',
-            config('modules.namespace').'\\'.$this->moduleName.'\\'.config(
-                'modules.paths.generator.component-class.path'
-            )
-        );
-        Blade::componentNamespace($componentNamespace, $this->moduleNameLower);
-    }
-
-    private function getPublishableViewPaths(): array
-    {
-        $paths = [];
-        foreach (config('view.paths') as $path) {
-            if (is_dir($path.'/modules/'.$this->moduleNameLower)) {
-                $paths[] = $path.'/modules/'.$this->moduleNameLower;
-            }
-        }
-
-        return $paths;
-    }
-
-    /**
      * Register the service provider.
      */
     public function register(): void
     {
         $this->app->register(RouteServiceProvider::class);
-        $this->app->singleton(SupportChatService::class, function ($app) {
-            return new SupportChatService;
-        });
     }
 
 }

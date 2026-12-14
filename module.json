@@ -17,7 +17,7 @@
     "files": [],
     "admin_actions": [
         {
-            "route": "admin.supportchat.index",
+            "route": "support-chat.admin",
             "label": "supportchat::admin.config_chat",
             "icon": "💬"
         }
