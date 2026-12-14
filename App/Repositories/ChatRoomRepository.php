@@ -15,6 +15,13 @@ class ChatRoomRepository
     {
         return ChatRoom::query()
             ->select(['id', 'public_reference', 'name', 'status', 'created_at', 'updated_at'])
+            ->whereHas('messages', static function ($messages): void {
+                $messages->whereIn('user_id', function ($participants): void {
+                    $participants->select('user_id')
+                        ->from('chat_room_users')
+                        ->whereColumn('chat_room_users.chat_room_id', 'chat_messages.chat_room_id');
+                });
+            })
             ->with([
                 'users:id,name,lastname,email,profile_photo',
                 'messages:id,chat_room_id,user_id,message,status,created_at',
@@ -29,12 +36,6 @@ class ChatRoomRepository
         return ChatRoom::query()
             ->with(['users', 'messages.user.role'])
             ->findOrFail($roomId);
-    }
-
-    public function getOrCreateOpenForUser(User $user): ChatRoom
-    {
-        return $this->findOpenForUser($user)
-            ?? $this->createForUser($user);
     }
 
     public function findOpenForUser(User $user): ?ChatRoom

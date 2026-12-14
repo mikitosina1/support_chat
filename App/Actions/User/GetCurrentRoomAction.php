@@ -12,8 +12,8 @@ readonly class GetCurrentRoomAction
         private ChatRoomRepository $rooms,
     ) {}
 
-    public function execute(User $user): ChatRoom
+    public function execute(User $user): ?ChatRoom
     {
-        return $this->rooms->getOrCreateOpenForUser($user);
+        return $this->rooms->findOpenForUser($user);
     }
 }

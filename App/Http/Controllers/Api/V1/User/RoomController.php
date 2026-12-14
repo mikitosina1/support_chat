@@ -9,27 +9,23 @@ use Modules\SupportChat\App\Actions\User\ResolveRoomAction;
 use Modules\SupportChat\App\Http\Requests\StoreRoomRequest;
 use Modules\SupportChat\App\Http\Resources\ChatRoomResource;
 use Modules\SupportChat\App\Models\ChatRoom;
-use Modules\SupportChat\App\Repositories\ChatRoomRepository;
+use Illuminate\Http\JsonResponse;
 
 class RoomController extends Controller
 {
     /**
-     * @param  GetCurrentRoomAction  $action
-     *
-     * @return ChatRoomResource
+     * Return the user's current open room without creating one as a side effect.
      */
     public function current(
         GetCurrentRoomAction $action,
-        ChatRoomRepository $rooms,
-    ): ChatRoomResource {
+    ): ChatRoomResource|JsonResponse {
         $this->authorize('viewAny', ChatRoom::class);
 
         $user = auth()->user();
-        $room = $rooms->findOpenForUser($user);
+        $room = $action->execute($user);
 
         if ($room === null) {
-            $this->authorize('create', ChatRoom::class);
-            $room = $action->execute($user);
+            return response()->json(['data' => null]);
         }
 
         $this->authorize('view', $room);

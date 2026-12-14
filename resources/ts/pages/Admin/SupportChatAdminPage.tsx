@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type SubmitEvent} from 'react';
 import {Check, CircleHelp, Inbox, LoaderCircle, MessageSquare, RefreshCw, Search, Send, X} from 'lucide-react';
 import axios from 'axios';
 
@@ -159,7 +159,7 @@ export default function SupportChatAdminPage() {
         closed: rooms.filter((room) => room.status === 'closed').length,
     }), [rooms]);
 
-    const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
+    const sendMessage = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!selectedRoom || selectedRoom.status !== 'open' || !draft.trim() || isSending) return;
 

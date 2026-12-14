@@ -1,11 +1,11 @@
-import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type SubmitEvent} from 'react';
 import {CheckCircle2, Headphones, LoaderCircle, MessageCircle, RotateCcw, Send, X} from 'lucide-react';
 import axios from 'axios';
 
 import {useAuth} from '@/app/providers/AuthProvider';
 import BootstrapService from '@/services/BootstrapService';
 
-import {getCurrentRoom, getRoomMessages, resolveRoom, sendRoomMessage, type ChatRoom} from '../api/supportChatApi';
+import {createRoom, getCurrentRoom, getRoomMessages, resolveRoom, sendRoomMessage, type ChatRoom} from '../api/supportChatApi';
 import useChatRoomSubscription from '../hooks/useChatRoomSubscription';
 import type {ChatMessageBroadcast} from '../types/ChatMessage';
 import type {SupportChatTranslations} from '../types/SupportChatTranslations';
@@ -79,6 +79,12 @@ export default function SupportChatWidget() {
             setRoom(currentRoom);
             setConnectionError(null);
 
+            if (!currentRoom) {
+                setMessages([]);
+                setIsLoaded(true);
+                return;
+            }
+
             const history = await getRoomMessages(currentRoom.id);
             setMessages((existing) => mergeMessages(existing, history));
             setIsLoaded(true);
@@ -127,12 +133,12 @@ export default function SupportChatWidget() {
         }
     };
 
-    const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
+    const sendMessage = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const messageText = draft.trim();
 
-        if (!room || room.status !== 'open' || !messageText || isSending || isResolving) {
+        if ((room && room.status !== 'open') || !messageText || isSending || isResolving) {
             return;
         }
 
@@ -140,7 +146,16 @@ export default function SupportChatWidget() {
         setSendError(null);
 
         try {
-            const message = await sendRoomMessage(room.id, messageText);
+            let activeRoom = room;
+
+            if (!activeRoom) {
+                activeRoom = await getCurrentRoom()
+                    ?? await createRoom(translations.new_conversation);
+            }
+
+            setRoom(activeRoom);
+
+            const message = await sendRoomMessage(activeRoom.id, messageText);
             setMessages((existing) => mergeMessages(existing, [message]));
             setDraft('');
         } catch (error) {
@@ -169,32 +184,17 @@ export default function SupportChatWidget() {
         }
     };
 
-    const startNewConversation = async () => {
-        if (isLoading) {
-            return;
-        }
-
-        setIsLoading(true);
+    const startNewConversation = () => {
+        setIsLoading(false);
         setIsLoaded(false);
         setLoadError(null);
         setRoomActionError(null);
+        setSendError(null);
+        setConnectionError(null);
         setRoom(null);
         setMessages([]);
         setDraft('');
-
-        try {
-            const nextRoom = await getCurrentRoom();
-            setRoom(nextRoom);
-            setConnectionError(null);
-
-            const history = await getRoomMessages(nextRoom.id);
-            setMessages(history);
-            setIsLoaded(true);
-        } catch (error) {
-            setLoadError(getErrorMessage(error, translations.load_error));
-        } finally {
-            setIsLoading(false);
-        }
+        setIsLoaded(true);
     };
 
     const handleInputKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -287,11 +287,8 @@ export default function SupportChatWidget() {
                     {room?.status === 'resolved' ? (
                         <div className="support-chat-widget__resolved" role="status">
                             <p><CheckCircle2 size={17}/>{translations.resolved_notice}</p>
-                            <button type="button" onClick={() => void startNewConversation()} disabled={isLoading}>
-                                {isLoading
-                                    ? <LoaderCircle size={16} className="support-chat-widget__spinner"/>
-                                    : <RotateCcw size={16}/>
-                                }
+                            <button type="button" onClick={startNewConversation}>
+                                <RotateCcw size={16}/>
                                 {translations.new_conversation}
                             </button>
                         </div>
@@ -324,13 +321,13 @@ export default function SupportChatWidget() {
                                     placeholder={translations.placeholder}
                                     maxLength={2000}
                                     rows={1}
-                                    disabled={!isLoaded || isSending || isResolving || room?.status !== 'open'}
+                                    disabled={!isLoaded || isSending || isResolving || (room !== null && room.status !== 'open')}
                                 />
                                 <button
                                     className="support-chat-widget__send"
                                     type="submit"
                                     aria-label={translations.send}
-                                    disabled={!isLoaded || room?.status !== 'open' || !draft.trim() || isSending || isResolving}
+                                    disabled={!isLoaded || (room !== null && room.status !== 'open') || !draft.trim() || isSending || isResolving}
                                 >
                                     {isSending
                                         ? <LoaderCircle size={18} className="support-chat-widget__spinner"/>

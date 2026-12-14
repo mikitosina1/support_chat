@@ -26,8 +26,14 @@ interface ResourceEnvelope<T> {
 const BASE_URL = '/api/v1/support-chat';
 const ADMIN_BASE_URL = '/api/v1/admin/support-chat';
 
-export async function getCurrentRoom(): Promise<ChatRoom> {
-    const response = await api.get<ResourceEnvelope<ChatRoom>>(`${BASE_URL}/rooms/current`);
+export async function getCurrentRoom(): Promise<ChatRoom | null> {
+    const response = await api.get<ResourceEnvelope<ChatRoom | null>>(`${BASE_URL}/rooms/current`);
+
+    return response.data.data;
+}
+
+export async function createRoom(name: string): Promise<ChatRoom> {
+    const response = await api.post<ResourceEnvelope<ChatRoom>>(`${BASE_URL}/rooms`, {name});
 
     return response.data.data;
 }
