@@ -3,13 +3,13 @@
 namespace Modules\SupportChat\App\Models;
 
 use App\Models\User;
-use Closure;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
+use Modules\SupportChat\App\Enums\ChatRoomStatus;
 use Modules\SupportChat\Database\factories\ChatRoomFactory;
 
 /**
@@ -18,14 +18,11 @@ use Modules\SupportChat\Database\factories\ChatRoomFactory;
  * Main chat room class definition
  *
  * @property int $id basic user id
+ * @property string $public_reference opaque public ticket reference
  * @property string $name chat room title
- * @property string $status chat room status
+ * @property ChatRoomStatus $status chat room status
  * @property Carbon $created_at when created
  * @property Carbon $updated_at when created
- *
- * @method static Builder|ChatRoom whereHas($relation, Closure $callback = null, $operator = '>=', $count = 1)
- * @method static Builder|ChatRoom where($column, $operator = null, $value = null, $boolean = 'and')
- * @method static Builder|ChatRoom create(array $attributes = [])
  */
 class ChatRoom extends Model
 {
@@ -37,11 +34,20 @@ class ChatRoom extends Model
     ];
 
     protected $casts = [
-        'status' => 'string',
+        'status' => ChatRoomStatus::class,
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(static function (ChatRoom $room): void {
+            $room->public_reference ??= (string) Str::ulid();
+        });
+    }
+
     /**
-     * redefinition for class factory
+     * Redefinition for class factory
+     *
+     * @return ChatRoomFactory
      */
     protected static function newFactory(): ChatRoomFactory
     {
@@ -53,66 +59,38 @@ class ChatRoom extends Model
         return $this->hasMany(ChatMessage::class);
     }
 
-    /**
-     * creates a new chat room
-     */
-    public function create(array $data): ChatRoom
-    {
-        // Create a chat room
-        $room = new self;
-        $room->name = $data['name'];
-        $room->status = $data['status'] ?? 'open';
-        $room->save();
-
-        // Associate a current user with the room
-        if (auth()->check()) {
-            $room->users()->attach(auth()->id());
-        }
-
-        return $room;
-    }
-
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'chat_room_users')
             ->withTimestamps();
     }
 
-    /**
-     * gets a room list
-     *
-     * @return array|
-     */
-    public function getAllRooms(): array
+    public function isOpen(): bool
     {
-        return self::select([
-            'id',
-            'name',
-            'status',
-            'created_at',
-            'updated_at',
-        ])
-            ->with([
-                'users:id,name,lastname,email',
-                'messages:id,chat_room_id,user_id,message,status,created_at',
-            ])
-            ->withCount('messages')
-            ->orderBy('updated_at', 'desc')
-            ->get()
-            ->map(function ($room) {
-                return [
-                    'id' => $room->id,
-                    'name' => $room->name,
-                    'status' => $room->status,
-                    'created_at' => $room->created_at->format('d.m.Y H:i'),
-                    'updated_at' => $room->updated_at->format('d.m.Y H:i'),
-                    'created_human' => $room->created_at->diffForHumans(),
-                    'updated_human' => $room->updated_at->diffForHumans(),
-                    'messages_count' => $room->messages_count,
-                    'users' => $room->users,
-                    'messages' => $room->messages,
-                ];
-            })
-            ->toArray();
+        return $this->status === ChatRoomStatus::Open;
+    }
+
+    public function isResolved(): bool
+    {
+        return $this->status === ChatRoomStatus::Resolved;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->status === ChatRoomStatus::Closed;
+    }
+
+    public function hasUserMessage(): bool
+    {
+        return $this->messages()
+            ->whereIn('user_id', $this->users()->select('users.id'))
+            ->exists();
+    }
+
+    public function hasSupportReply(): bool
+    {
+        return $this->messages()
+            ->whereNotIn('user_id', $this->users()->select('users.id'))
+            ->exists();
     }
 }

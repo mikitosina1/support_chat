@@ -1,14 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Gate;
 use Modules\SupportChat\App\Models\ChatRoom;
 
-Broadcast::channel('chat.room.{roomId}', function ($user, $roomId) {
-    if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
-        return true;
-    }
+Broadcast::channel('chat.room.{roomId}', static function ($user, $roomId) {
+    $room = ChatRoom::find($roomId);
 
-    return ChatRoom::whereKey($roomId)
-        ->whereHas('users', fn ($q) => $q->where('users.id', $user->id))
-        ->exists();
+    return $room !== null && Gate::forUser($user)->allows('view', $room);
 });
