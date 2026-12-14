@@ -86,4 +86,11 @@ class ChatRoom extends Model
             ->whereIn('user_id', $this->users()->select('users.id'))
             ->exists();
     }
+
+    public function hasSupportReply(): bool
+    {
+        return $this->messages()
+            ->whereNotIn('user_id', $this->users()->select('users.id'))
+            ->exists();
+    }
 }

@@ -34,8 +34,13 @@ class RoomController extends Controller
     {
         $this->authorize('close', $room);
 
+        $closedRoom = $action->execute($room)->load([
+            'users:id,name,lastname,email,profile_photo',
+            'messages:id,chat_room_id,user_id,message,status,created_at',
+        ]);
+
         return new AdminChatRoomResource(
-            $action->execute($room)
+            $closedRoom
         );
     }
 }

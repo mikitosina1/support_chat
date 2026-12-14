@@ -2,9 +2,9 @@
 
 namespace Modules\SupportChat\Tests\Feature\Api\V1\User;
 
-use Modules\SupportChat\Tests\Feature\Api\V1\SupportChatTest;
+use Modules\SupportChat\Tests\Feature\Api\V1\SupportChatTestCase;
 
-class SessionControllerTest extends SupportChatTest
+class SessionControllerTest extends SupportChatTestCase
 {
     protected function setUp(): void
     {

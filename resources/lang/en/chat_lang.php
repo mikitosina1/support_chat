@@ -68,4 +68,5 @@ return [
     'close_requires_question' => 'A conversation cannot be closed until the user has sent a message.',
     'unknown_customer' => 'Unknown user',
     'unknown_reference' => 'No reference assigned',
+    'resolve_requires_reply' => 'You can mark the conversation as resolved after support has replied.',
 ];

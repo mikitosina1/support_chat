@@ -2,9 +2,9 @@
 
 namespace Modules\SupportChat\Tests\Feature\Api\V1\User;
 
-use Modules\SupportChat\Tests\Feature\Api\V1\SupportChatTest;
+use Modules\SupportChat\Tests\Feature\Api\V1\SupportChatTestCase;
 
-class RoomControllerTest extends SupportChatTest
+class RoomControllerTest extends SupportChatTestCase
 {
     protected function setUp(): void
     {
@@ -23,6 +23,16 @@ class RoomControllerTest extends SupportChatTest
             ->assertJsonPath('data.status', $room->status->value);
     }
 
+    public function test_current_room_is_null_when_user_has_not_started_a_conversation(): void
+    {
+        $response = $this->getJson(self::BASE_URL.'/rooms/current');
+
+        $response->assertOk()
+            ->assertJsonPath('data', null);
+
+        $this->assertDatabaseCount('chat_rooms', 0);
+    }
+
     public function test_user_store_room(): void
     {
         $data = [
@@ -39,12 +49,48 @@ class RoomControllerTest extends SupportChatTest
 
     public function test_user_can_resolve_room(): void
     {
-        $room = $this->createChatRoom(auth()->user());
+        $user = auth()->user();
+        $room = $this->createChatRoom($user);
+        $this->createChatMessage($room->id, $user->id);
+        $admin = $this->createAdmin();
+        $this->createChatMessage($room->id, $admin->id);
 
         $response = $this->patchJson(self::BASE_URL."/rooms/{$room->id}/resolve");
 
         $response->assertOk()
             ->assertJsonPath('data.name', $room->name)
             ->assertJsonPath('data.status', 'resolved');
+    }
+
+    public function test_user_cannot_resolve_room_before_sending_a_message(): void
+    {
+        $room = $this->createChatRoom(auth()->user());
+
+        $response = $this->patchJson(self::BASE_URL."/rooms/{$room->id}/resolve");
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors('room');
+
+        $this->assertDatabaseHas('chat_rooms', [
+            'id' => $room->id,
+            'status' => 'open',
+        ]);
+    }
+
+    public function test_user_cannot_resolve_room_before_support_replies(): void
+    {
+        $user = auth()->user();
+        $room = $this->createChatRoom($user);
+        $this->createChatMessage($room->id, $user->id);
+
+        $response = $this->patchJson(self::BASE_URL."/rooms/{$room->id}/resolve");
+
+        $response->assertUnprocessable()
+            ->assertJsonValidationErrors('room');
+
+        $this->assertDatabaseHas('chat_rooms', [
+            'id' => $room->id,
+            'status' => 'open',
+        ]);
     }
 }

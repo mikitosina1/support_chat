@@ -68,4 +68,5 @@ return [
     'close_requires_question' => 'Eine Unterhaltung kann erst geschlossen werden, nachdem der Nutzer eine Nachricht gesendet hat.',
     'unknown_customer' => 'Unbekannter Nutzer',
     'unknown_reference' => 'Kein Aktenzeichen vergeben',
+    'resolve_requires_reply' => 'Sie können die Unterhaltung nach einer Antwort des Supports als gelöst markieren.',
 ];

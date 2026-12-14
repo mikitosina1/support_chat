@@ -12,13 +12,13 @@ use Modules\SupportChat\App\Models\ChatMessage;
 use Modules\SupportChat\App\Models\ChatRoom;
 use Tests\TestCase;
 
-class SupportChatTest extends TestCase
+abstract class SupportChatTestCase extends TestCase
 {
     use RefreshDatabase;
 
-    protected const BASE_URL = '/api/v1/support-chat';
+    protected const string BASE_URL = '/api/v1/support-chat';
 
-    protected const ADMIN_BASE_URL = '/api/v1/admin/support-chat';
+    protected const string ADMIN_BASE_URL = '/api/v1/admin/support-chat';
 
     /**
      * acting test user as simple
