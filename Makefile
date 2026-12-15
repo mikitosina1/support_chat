@@ -1,24 +1,18 @@
-sc-migrate: ## Run migration
-	php artisan migrate --path=Modules/SupportChat/Database/migrations
+.PHONY: setup setup-ddev autoload build migrate routes
 
-ddev-sc-migrate: ## Run migration for ddev
-	ddev exec php artisan migrate --path=Modules/SupportChat/Database/Migrations
+setup: setup-ddev
 
-ws-init: ## before running websocket server must to run utilitarian commands
-	php artisan vendor:publish --provider="BeyondCode\LaravelWebSockets\WebSocketsServiceProvider" --tag="config"
-	php artisan vendor:publish --provider="BeyondCode\LaravelWebSockets\WebSocketsServiceProvider" --tag="migrations"
-	php artisan migrate
-	echo " SupportChat module initialized without errors "
+setup-ddev: autoload migrate build
 
-ws-start: ## websocket server start
-	php artisan websockets:serve
-	php artisan queue:work
+autoload: ## Refresh the host application's Composer autoloader
+	ddev composer dump-autoload
 
-ddev-ws-init: ## before running websocket server must to run utilitarian commands
-	ddev exec php artisan vendor:publish --provider="BeyondCode\LaravelWebSockets\WebSocketsServiceProvider" --tag="config"
-	ddev exec php artisan vendor:publish --provider="BeyondCode\LaravelWebSockets\WebSocketsServiceProvider" --tag="migrations"
-	ddev exec php artisan migrate
-	echo " SupportChat module initialized without errors "
+migrate: ## Run host and enabled module migrations
+	ddev artisan migrate
 
-ddev-ws-start: ## websocket server start for local
-	ddev exec php artisan websockets:serve
+build: ## Build the host frontend and regenerate enabled module entries
+	ddev npm run build
+
+routes: ## List registered SupportChat API routes
+	ddev artisan route:list --path=api/v1/support-chat
+	ddev artisan route:list --path=api/v1/admin/support-chat

@@ -1,59 +1,53 @@
 # SupportChat
 
-A Laravel module for a support chat between authenticated users and administrators. It provides room and message APIs, a Blade chat component, translations, and message-state events.
+An independently maintained Laravel support-chat module for authenticated users and administrators. It provides versioned APIs, a React admin interface, a host-rendered chat widget, translations, and broadcast events.
 
 ## Features
 
-- User API to get the current session/room, create or resolve a room, and list or send messages.
-- Admin API to list and view rooms, close rooms, and send or inspect messages.
-- Read and delivery state updates for messages.
-- Sanctum authentication, admin middleware, room policy, localized UI, and Laravel events for chat activity.
-- Host-rendered Blade component with module assets discovered by the host Vite setup.
+- User chat session and room creation/resolution.
+- Admin room list, conversation view, and close action.
+- Message history, sending, delivery, and read state.
+- Private room channel authorization and `NewMessage` broadcast event.
+- React admin interface plus the Blade widget and module assets.
 
 ## API
 
-| Method | Endpoint | Purpose | Access |
-| --- | --- | --- | --- |
-| `GET` | `/api/v1/support-chat/session` | Current chat session data | `auth:sanctum` |
-| `GET` | `/api/v1/support-chat/rooms/current` | Current room | `auth:sanctum` |
-| `POST` | `/api/v1/support-chat/rooms` | Create or resolve a room | `auth:sanctum` |
-| `PATCH` | `/api/v1/support-chat/rooms/{room}/resolve` | Resolve a room | `auth:sanctum` |
-| `GET` | `/api/v1/support-chat/rooms/{room}/messages` | List room messages | `auth:sanctum` |
-| `POST` | `/api/v1/support-chat/rooms/{room}/messages` | Send a message | `auth:sanctum` |
-| `PATCH` | `/api/v1/support-chat/rooms/{room}/messages/delivered` | Mark messages delivered | `auth:sanctum` |
-| `PATCH` | `/api/v1/support-chat/rooms/{room}/messages/read` | Mark messages read | `auth:sanctum` |
-| `GET` | `/api/v1/support-chat/translations` | UI translations | `auth:sanctum` |
-| `GET` | `/api/v1/admin/support-chat/rooms` | List rooms | `auth:sanctum`, `is_admin` |
-| `GET` | `/api/v1/admin/support-chat/rooms/{room}` | Show a room | `auth:sanctum`, `is_admin` |
-| `PATCH` | `/api/v1/admin/support-chat/rooms/{room}/close` | Close a room | `auth:sanctum`, `is_admin` |
-| `GET` | `/api/v1/admin/support-chat/rooms/{room}/messages` | List room messages | `auth:sanctum`, `is_admin` |
-| `POST` | `/api/v1/admin/support-chat/rooms/{room}/messages` | Send a message | `auth:sanctum`, `is_admin` |
-| `PATCH` | `/api/v1/admin/support-chat/rooms/{room}/messages/delivered` | Mark messages delivered | `auth:sanctum`, `is_admin` |
-| `PATCH` | `/api/v1/admin/support-chat/rooms/{room}/messages/read` | Mark messages read | `auth:sanctum`, `is_admin` |
+User endpoints use `/api/v1/support-chat` and require `auth:sanctum`. Admin endpoints use `/api/v1/admin/support-chat` and require `auth:sanctum` plus `is_admin`.
 
-The route service provider adds the `/api` prefix shown above. The host may add further prefixes; check its route list for final URLs. The host must provide the `is_admin` middleware alias.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/support-chat/session` | Current chat session |
+| `GET` | `/api/v1/support-chat/rooms/current` | Get or initialize the current room |
+| `POST` | `/api/v1/support-chat/rooms` | Create a room |
+| `PATCH` | `/api/v1/support-chat/rooms/{room}/resolve` | Resolve a room |
+| `GET`, `POST` | `/api/v1/support-chat/rooms/{room}/messages` | List or send messages |
+| `PATCH` | `/api/v1/support-chat/rooms/{room}/messages/delivered` | Mark messages delivered |
+| `PATCH` | `/api/v1/support-chat/rooms/{room}/messages/read` | Mark messages read |
+| `GET` | `/api/v1/support-chat/translations` | Widget translations |
+| `GET` | `/api/v1/admin/support-chat/rooms` | List rooms |
+| `GET` | `/api/v1/admin/support-chat/rooms/{room}` | Show a room and its messages |
+| `PATCH` | `/api/v1/admin/support-chat/rooms/{room}/close` | Close a room |
+| `GET`, `POST` | `/api/v1/admin/support-chat/rooms/{room}/messages` | List or send messages |
+| `PATCH` | `/api/v1/admin/support-chat/rooms/{room}/messages/delivered` | Mark messages delivered |
+| `PATCH` | `/api/v1/admin/support-chat/rooms/{room}/messages/read` | Mark messages read |
 
-## Installation in a host application
+The host registers the module's channel authorization from `routes/channels.php` as part of its broadcasting setup. Inspect effective API routes with `php artisan route:list --path=api/v1/support-chat` and `php artisan route:list --path=api/v1/admin/support-chat`.
 
-Place this repository at `Modules/SupportChat` in a Laravel host configured with `nwidart/laravel-modules`. Install Composer dependencies from the host root and enable the module:
+## Install in a host
+
+Clone this repository into `Modules/SupportChat`. The host must use Laravel 13, PHP 8.4, and `nwidart/laravel-modules` 12, and provide Sanctum plus the module's Composer dependencies. Install from the host root so its Composer merge plugin and dependency constraints are used.
 
 ```sh
 git clone https://github.com/mikitosina1/support_chat.git Modules/SupportChat
-php artisan module:enable SupportChat
-php artisan migrate
+ddev composer install
+ddev artisan module:enable SupportChat
+ddev artisan migrate
+ddev npm install
+ddev npm run build
 ```
 
-The service provider registers the module routes, views, translations, policy, and migrations. Build the module assets from the host root using its Vite configuration:
+Configure the host broadcaster as Reverb and set the matching `REVERB_*` values in `.env`. DDEV starts Reverb as a web-container daemon and exposes it through its configured ports. The API and widget use polling where implemented; broadcasting events are available for real-time clients. Do not use the archived BeyondCode WebSockets server.
 
-```sh
-npm install
-npm run build
-```
+## Development
 
-The host must also configure its broadcasting driver and credentials if it uses real-time events. Review the host's broadcasting configuration and `.env`; do not assume the old BeyondCode WebSockets setup described in earlier documentation.
-
-## Requirements and compatibility
-
-The current module manifest declares PHP `^8.1`, Laravel `^10.10`, Laravel UI `^4.5`, and `nwidart/laravel-modules` `^10.0`. The module is also maintained inside a newer host application; compatibility with another host version must be checked through that host's dependency resolution. See `composer.json`, `package.json`, and `module.json` for the current metadata.
-
-Feature tests are in `Tests/Feature`. Run them from the host application so its Laravel bootstrap and authentication setup are used.
+Feature tests are under `Tests/Feature`. Run them from the host application so they use the host bootstrap, database, and authentication configuration. Check `composer.json` and `module.json` for dependency and provider metadata.
